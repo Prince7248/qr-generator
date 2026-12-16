@@ -1,7 +1,7 @@
 import qrcode
 from PIL import Image, ImageDraw, ImageFont
 
-link = "https://yourhospital.com/r/ward3"   # put your real link here
+link = "https://docs.google.com/forms/d/e/1FAIpQLSfvEPznsdsRA2zgWDgCf_EVXibiPsPJlmBLKJK9xpBcczzl9w/viewform"   # put your real link here
 label = "Scan to contact Nursing Staff"
 
 qr = qrcode.QRCode(
