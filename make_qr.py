@@ -34,6 +34,7 @@ while True:
         break
     size -= 2
 
+
 # 3. Make a bigger white image and put the QR code on top
 canvas = Image.new("RGB", (img.width, img.height + 70), "white")
 canvas.paste(img, (0, 0))
