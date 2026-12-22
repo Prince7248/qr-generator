@@ -9,6 +9,7 @@ MAX_LEN = 500  # longest link allowed
 CATEGORIES = ["OPD", "IPD"]
 MESSAGE = "Scan this for sharing your feedback"
 HOSPITAL = "Green City Hospital"
+HOSPITAL_COLOR = "#1b7a4f"  # green, used on the page and on the QR image
 
 PAGE = """<!doctype html>
 <html lang="en">
@@ -21,23 +22,31 @@ PAGE = """<!doctype html>
   body { margin:0; min-height:100vh; display:flex; justify-content:center; align-items:center;
          background:#eaf4ee; font-family:system-ui, sans-serif; color:#14342a; }
   .card { box-sizing:border-box; width:min(92vw, 520px); margin:24px auto; padding:28px;
-          background:#fff; border-radius:12px; border-top:8px solid #1b7a4f; text-align:center; }
+          background:#fff; border-radius:12px; border-top:8px solid #1b7a4f; text-align:center;
+          box-shadow:0 10px 30px rgba(20,52,42,.12); }
+  .hospital { margin:0; font-size:1.7rem; font-weight:800; color:{{ hospital_color }}; }
+  h1 { margin:6px 0; font-size:1.3rem; }
   label { display:block; margin:14px 0 6px; font-weight:600; }
   .field { display:flex; gap:8px; justify-content:center; }
   select, input { padding:10px; font-size:1rem; border:1px solid #9bbcab; border-radius:8px;
                   background:#fff; color:#14342a; }
   select { width:200px; text-align:center; text-align-last:center; font-weight:700; }
   input { flex:1; min-width:0; }
+  input:focus, select:focus { outline:3px solid #8fd1ae; border-color:#1b7a4f; }
   .btn { padding:10px 16px; border:1px solid #1b7a4f; border-radius:8px; background:#1b7a4f;
          color:#fff; font-size:1rem; text-decoration:none; cursor:pointer; }
+  .btn:hover { background:#14603e; color:#fff; }
   .btn.ghost { background:#fff; color:#1b7a4f; }
+  .btn.ghost:hover { background:#eaf4ee; }
   .actions { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; }
+  .qr-frame { margin-top:20px; padding:12px; border:2px dashed #9bbcab; border-radius:12px; }
   .shown-link { overflow-wrap:anywhere; }
   .error { color:#b3261e; }
 </style>
 </head>
 <body>
   <main class="card">
+    <p class="hospital">{{ hospital }}</p>
     <h1>Feedback QR Code</h1>
     <p class="sub">Choose OPD or IPD, paste the link and generate.</p>
 
@@ -120,15 +129,21 @@ def make_card(url, category):
 
     draw = ImageDraw.Draw(card)
 
-    def center(text, y, size):
+    def center(text, y, size, color="black"):
         font = ImageFont.load_default(size=size)  # needs Pillow 10.1+
-        draw.text((width / 2, y), text, font=font, fill="black", anchor="mm")
+        draw.text((width / 2, y), text, font=font, fill=color, anchor="mm")
 
+    # Title: each word in its own color
+    title = [("Feedback ", "#d93025"), ("QR ", "#0b5ed7"), ("Code", "#8e24aa")]
+    font = ImageFont.load_default(size=32)
+    x = (width - sum(draw.textlength(word, font=font) for word, _ in title)) / 2
+    for word, color in title:
+        draw.text((x, 36), word, font=font, fill=color, anchor="lm")
+        x += draw.textlength(word, font=font)
 
-    center("Feedback QR Code", 36, 32)   # text, position from top, font size
-    center(category, 88, 44)             # OPD or IPD
+    center(category, 88, 44, "black")    # OPD or IPD stays black
     center(MESSAGE, top + qr_img.height + 20, 20)
-    center(HOSPITAL, top + qr_img.height + 58, 28)
+    center(HOSPITAL, top + qr_img.height + 58, 28, HOSPITAL_COLOR)
     return card
 
 
@@ -139,7 +154,7 @@ def home():
     error = check_url(url) if url else None
     return render_template_string(PAGE, url=url, error=error, category=category,
                                   categories=CATEGORIES, hospital=HOSPITAL,
-                                  max_len=MAX_LEN)
+                                  hospital_color=HOSPITAL_COLOR, max_len=MAX_LEN)
 
 
 @app.route("/qr")
